@@ -4,7 +4,7 @@ import { Category, Shortcut } from '../../core/models';
 export type ContextMenuAction =
   | { type: 'open' }
   | { type: 'edit' }
-  | { type: 'move'; categoryId: string }
+  | { type: 'toggle-category'; categoryId: string }
   | { type: 'copy-url' }
   | { type: 'delete' };
 

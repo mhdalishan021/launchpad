@@ -4,15 +4,17 @@
   <button type="button" role="menuitem" (click)="action.emit({ type: 'open' })">Open</button>
   <button type="button" role="menuitem" (click)="action.emit({ type: 'edit' })">Edit</button>
   <button type="button" role="menuitem" (click)="action.emit({ type: 'copy-url' })">Copy URL</button>
-  <div class="menu-label">Move to category</div>
+  <div class="menu-label">Categories</div>
   @for (category of categories(); track category.id) {
     <button
       type="button"
       role="menuitem"
-      [disabled]="category.id === shortcut().categoryId"
-      (click)="action.emit({ type: 'move', categoryId: category.id })"
+      class="category-toggle"
+      [attr.aria-pressed]="shortcut().categoryIds.includes(category.id)"
+      (click)="action.emit({ type: 'toggle-category', categoryId: category.id })"
     >
-      {{ category.name }}{{ category.id === shortcut().categoryId ? ' ✓' : '' }}
+      <span class="check">{{ shortcut().categoryIds.includes(category.id) ? '✓' : '' }}</span>
+      {{ category.name }}
     </button>
   }
   <div class="separator"></div>

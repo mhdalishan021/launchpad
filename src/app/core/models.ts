@@ -7,19 +7,20 @@ export interface Shortcut {
   id: string;
   name: string;
   url: string;
-  categoryId: string;
+  /** A shortcut can belong to several categories (e.g. Office + Favourites). */
+  categoryIds: string[];
   createdAt: number;
 }
 
 export interface ShortcutInput {
   name: string;
   url: string;
-  categoryId: string;
+  categoryIds: string[];
 }
 
 /** Shape persisted by the repository layer. Versioned for future migrations. */
 export interface LaunchpadData {
-  version: 1;
+  version: 2;
   categories: Category[];
   shortcuts: Shortcut[];
 }

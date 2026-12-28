@@ -70,3 +70,18 @@
   margin: 0.4rem 0.3rem;
   background: var(--border);
 }
+
+.menu button.category-toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px; /* comfortable touch target on phones */
+}
+
+.menu .check {
+  width: 1rem;
+  flex: none;
+  text-align: center;
+  color: var(--accent);
+  font-weight: 700;
+}

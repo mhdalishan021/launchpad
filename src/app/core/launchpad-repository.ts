@@ -1,5 +1,5 @@
 import { InjectionToken } from '@angular/core';
-import { LaunchpadData } from './models';
+import { Category, LaunchpadData, Shortcut } from './models';
 import { SEED_DATA } from './seed-data';
 
 /**
@@ -26,13 +26,12 @@ export class LocalLaunchpadRepository implements LaunchpadRepository {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
-        const parsed = JSON.parse(raw) as LaunchpadData;
-        if (
-          parsed.version === 1 &&
-          Array.isArray(parsed.categories) &&
-          Array.isArray(parsed.shortcuts)
-        ) {
-          return parsed;
+        const parsed: unknown = JSON.parse(raw);
+        if (isLaunchpadData(parsed)) return parsed;
+        const migrated = migrateV1(parsed);
+        if (migrated) {
+          this.save(migrated);
+          return migrated;
         }
       }
     } catch {
@@ -48,4 +47,40 @@ export class LocalLaunchpadRepository implements LaunchpadRepository {
       // Storage full/blocked: keep working in-memory for this session.
     }
   }
+}
+
+function isLaunchpadData(value: unknown): value is LaunchpadData {
+  if (typeof value !== 'object' || value === null) return false;
+  const data = value as Partial<LaunchpadData>;
+  return (
+    data.version === 2 &&
+    Array.isArray(data.categories) &&
+    Array.isArray(data.shortcuts) &&
+    data.shortcuts.every((s) => Array.isArray(s.categoryIds))
+  );
+}
+
+/**
+ * v1 stored a single `categoryId` per shortcut; v2 stores `categoryIds[]`
+ * so one shortcut can live in several categories. Convert in place so
+ * existing users keep every shortcut and its category.
+ */
+function migrateV1(value: unknown): LaunchpadData | null {
+  if (typeof value !== 'object' || value === null) return null;
+  const data = value as {
+    version?: unknown;
+    categories?: Category[];
+    shortcuts?: Array<Omit<Shortcut, 'categoryIds'> & { categoryId?: string }>;
+  };
+  if (data.version !== 1 || !Array.isArray(data.categories) || !Array.isArray(data.shortcuts)) {
+    return null;
+  }
+  return {
+    version: 2,
+    categories: data.categories,
+    shortcuts: data.shortcuts.map(({ categoryId, ...shortcut }) => ({
+      ...shortcut,
+      categoryIds: categoryId ? [categoryId] : [],
+    })),
+  };
 }

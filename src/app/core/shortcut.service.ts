@@ -29,7 +29,7 @@ export class ShortcutService {
       id: crypto.randomUUID(),
       name: input.name.trim(),
       url: normalizeUrl(input.url),
-      categoryId: input.categoryId,
+      categoryIds: [...new Set(input.categoryIds)],
       createdAt: Date.now(),
     };
     this.commit({ ...this.data(), shortcuts: [...this.shortcuts(), shortcut] });
@@ -42,16 +42,25 @@ export class ShortcutService {
             ...s,
             name: input.name.trim(),
             url: normalizeUrl(input.url),
-            categoryId: input.categoryId,
+            categoryIds: [...new Set(input.categoryIds)],
           }
         : s,
     );
     this.commit({ ...this.data(), shortcuts });
   }
 
-  moveShortcut(id: string, categoryId: string): void {
+  /** Add the category if absent, remove it if present. Zero categories is
+   *  allowed: the shortcut then shows under "All" only. */
+  toggleCategory(id: string, categoryId: string): void {
     const shortcuts = this.shortcuts().map((s) =>
-      s.id === id ? { ...s, categoryId } : s,
+      s.id === id
+        ? {
+            ...s,
+            categoryIds: s.categoryIds.includes(categoryId)
+              ? s.categoryIds.filter((c) => c !== categoryId)
+              : [...s.categoryIds, categoryId],
+          }
+        : s,
     );
     this.commit({ ...this.data(), shortcuts });
   }
@@ -69,6 +78,17 @@ export class ShortcutService {
     const category: Category = { id: crypto.randomUUID(), name: name.trim() };
     this.commit({ ...this.data(), categories: [...this.categories(), category] });
     return category;
+  }
+
+  deleteCategory(id: string): void {
+    this.commit({
+      ...this.data(),
+      categories: this.categories().filter((c) => c.id !== id),
+      shortcuts: this.shortcuts().map((s) => ({
+        ...s,
+        categoryIds: s.categoryIds.filter((c) => c !== id),
+      })),
+    });
   }
 
   // ---- Internals -------------------------------------------------------

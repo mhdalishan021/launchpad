@@ -45,7 +45,7 @@ export class App {
     const query = this.search().trim().toLowerCase();
     return this.store
       .shortcuts()
-      .filter((s) => category === 'all' || s.categoryId === category)
+      .filter((s) => category === 'all' || s.categoryIds.includes(category))
       .filter(
         (s) =>
           !query ||
@@ -96,9 +96,18 @@ export class App {
 
   protected onMenuAction(action: ContextMenuAction): void {
     const menu = this.menu();
-    this.menu.set(null);
     if (!menu) return;
     const { shortcut } = menu;
+
+    if (action.type === 'toggle-category') {
+      this.store.toggleCategory(shortcut.id, action.categoryId);
+      // Keep the menu open so several categories can be toggled in one go,
+      // refreshing the snapshot so checkmarks update.
+      const updated = this.store.shortcuts().find((s) => s.id === shortcut.id);
+      if (updated) this.menu.set({ ...menu, shortcut: updated });
+      return;
+    }
+    this.menu.set(null);
 
     switch (action.type) {
       case 'open':
@@ -107,9 +116,6 @@ export class App {
       case 'edit':
         this.editing.set(shortcut);
         this.dialogOpen.set(true);
-        break;
-      case 'move':
-        this.store.moveShortcut(shortcut.id, action.categoryId);
         break;
       case 'copy-url':
         void navigator.clipboard

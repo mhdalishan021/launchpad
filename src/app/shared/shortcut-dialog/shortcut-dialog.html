@@ -41,14 +41,21 @@
     }
   </label>
 
-  <label>
-    Category
-    <select name="category" [ngModel]="categoryId()" (ngModelChange)="categoryId.set($event)">
-      @for (category of categories(); track category.id) {
-        <option [value]="category.id">{{ category.name }}</option>
-      }
-    </select>
-  </label>
+  <fieldset class="categories">
+    <legend>Categories</legend>
+    @for (category of categories(); track category.id) {
+      <label class="category-option">
+        <input
+          type="checkbox"
+          [name]="'category-' + category.id"
+          [checked]="categoryIds().includes(category.id)"
+          (change)="toggleCategory(category.id)"
+        />
+        {{ category.name }}
+      </label>
+    }
+    <span class="hint">Pick any number — or none, then it shows under All only.</span>
+  </fieldset>
 
   <div class="actions">
     <button type="button" class="btn ghost" (click)="cancelled.emit()">Cancel</button>
