@@ -90,6 +90,17 @@ export class ShortcutService {
     return category;
   }
 
+  renameCategory(id: string, name: string): void {
+    const trimmed = name.trim().slice(0, MAX_CATEGORY_NAME_LENGTH);
+    if (!trimmed) return;
+    this.commit({
+      ...this.data(),
+      categories: this.categories().map((c) =>
+        c.id === id ? { ...c, name: trimmed } : c,
+      ),
+    });
+  }
+
   deleteCategory(id: string): void {
     this.commit({
       ...this.data(),

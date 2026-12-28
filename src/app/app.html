@@ -29,6 +29,7 @@
     [selected]="selectedCategory()"
     (select)="selectedCategory.set($event)"
     (addCategory)="addCategory()"
+    (menuRequested)="onCategoryMenuRequested($event)"
   />
 
   <app-shortcut-grid
@@ -37,7 +38,7 @@
     (addShortcut)="openAddDialog()"
   />
 
-  <p class="hint">Right-click (or long-press on phone) a shortcut for options.</p>
+  <p class="hint">Right-click (or long-press on phone) a shortcut or category for options.</p>
 </main>
 
 @if (dialogOpen()) {
@@ -53,8 +54,27 @@
 @if (categoryDialogOpen()) {
   <app-category-dialog
     [existingNames]="categoryNames()"
-    (created)="onCategoryCreated($event)"
+    (saved)="onCategoryCreated($event)"
     (cancelled)="categoryDialogOpen.set(false)"
+  />
+}
+
+@if (renamingCategory(); as category) {
+  <app-category-dialog
+    [existingNames]="renameCategoryNames()"
+    [initialName]="category.name"
+    (saved)="onCategoryRenamed($event)"
+    (cancelled)="renamingCategory.set(null)"
+  />
+}
+
+@if (deleteCategoryTarget(); as target) {
+  <app-confirm-dialog
+    title="Delete category"
+    [message]="deleteCategoryMessage()"
+    confirmLabel="Delete category"
+    (confirmed)="confirmDeleteCategory()"
+    (cancelled)="deleteCategoryTarget.set(null)"
   />
 }
 
@@ -76,6 +96,16 @@
     [y]="menu.y"
     (action)="onMenuAction($event)"
     (closed)="this.menu.set(null)"
+  />
+}
+
+@if (categoryMenu(); as menu) {
+  <app-context-menu
+    [category]="menu.category"
+    [x]="menu.x"
+    [y]="menu.y"
+    (action)="onCategoryMenuAction($event)"
+    (closed)="this.categoryMenu.set(null)"
   />
 }
 

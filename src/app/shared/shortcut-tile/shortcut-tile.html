@@ -4,12 +4,8 @@
   target="_blank"
   rel="noopener noreferrer"
   [title]="shortcut().name + ' — ' + shortcut().url"
-  (click)="onClick($event)"
-  (contextmenu)="onContextMenu($event)"
-  (pointerdown)="onPointerDown($event)"
-  (pointerup)="cancelPress()"
-  (pointerleave)="cancelPress()"
-  (pointercancel)="cancelPress()"
+  appLongPress
+  (longPress)="onLongPress($event)"
 >
   <span class="icon">
     @if (!iconFailed() && iconUrl()) {

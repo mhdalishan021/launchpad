@@ -1,9 +1,9 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import { Shortcut, ShortcutInput } from './core/models';
+import { Category, Shortcut, ShortcutInput } from './core/models';
 import { ShortcutService } from './core/shortcut.service';
 import { StorageModeService } from './core/storage-mode.service';
 import { ThemeMode, ThemeService } from './core/theme.service';
-import { CategoryTabs } from './features/categories/category-tabs';
+import { CategoryMenuEvent, CategoryTabs } from './features/categories/category-tabs';
 import { ShortcutGrid } from './features/shortcuts/shortcut-grid';
 import { CategoryDialog } from './shared/category-dialog/category-dialog';
 import { ConfirmDialog } from './shared/confirm-dialog/confirm-dialog';
@@ -14,6 +14,12 @@ import { TileMenuEvent } from './shared/shortcut-tile/shortcut-tile';
 
 interface MenuState {
   shortcut: Shortcut;
+  x: number;
+  y: number;
+}
+
+interface CategoryMenuState {
+  category: Category;
   x: number;
   y: number;
 }
@@ -51,6 +57,9 @@ export class App {
   protected readonly modePickerOpen = signal(this.storageMode.needsFirstRunChoice());
   protected readonly categoryDialogOpen = signal(false);
   protected readonly deleteTarget = signal<Shortcut | null>(null);
+  protected readonly categoryMenu = signal<CategoryMenuState | null>(null);
+  protected readonly renamingCategory = signal<Category | null>(null);
+  protected readonly deleteCategoryTarget = signal<Category | null>(null);
 
   protected readonly visibleShortcuts = computed(() => {
     const category = this.selectedCategory();
@@ -74,6 +83,21 @@ export class App {
   protected readonly categoryNames = computed(() =>
     this.store.categories().map((c) => c.name),
   );
+
+  /** Names for rename duplicate-checking, excluding the category itself. */
+  protected readonly renameCategoryNames = computed(() =>
+    this.store
+      .categories()
+      .filter((c) => c.id !== this.renamingCategory()?.id)
+      .map((c) => c.name),
+  );
+
+  protected readonly deleteCategoryMessage = computed(() => {
+    const target = this.deleteCategoryTarget();
+    return target
+      ? `Delete the category "${target.name}"? Shortcuts in it are not deleted — they keep their other categories, or show under All only.`
+      : '';
+  });
 
   protected readonly dialogDefaultCategory = computed(() =>
     this.selectedCategory() === 'all' ? '' : this.selectedCategory(),
@@ -111,6 +135,38 @@ export class App {
     const category = this.store.addCategory(name);
     this.categoryDialogOpen.set(false);
     this.selectedCategory.set(category.id);
+  }
+
+  protected onCategoryRenamed(name: string): void {
+    const target = this.renamingCategory();
+    if (target) this.store.renameCategory(target.id, name);
+    this.renamingCategory.set(null);
+  }
+
+  protected onCategoryMenuRequested(event: CategoryMenuEvent): void {
+    this.categoryMenu.set(event);
+  }
+
+  protected onCategoryMenuAction(action: ContextMenuAction): void {
+    const menu = this.categoryMenu();
+    this.categoryMenu.set(null);
+    if (!menu) return;
+    if (action.type === 'rename-category') {
+      this.renamingCategory.set(menu.category);
+    } else if (action.type === 'delete-category') {
+      this.deleteCategoryTarget.set(menu.category);
+    }
+  }
+
+  protected confirmDeleteCategory(): void {
+    const target = this.deleteCategoryTarget();
+    if (target) {
+      this.store.deleteCategory(target.id);
+      if (this.selectedCategory() === target.id) {
+        this.selectedCategory.set('all');
+      }
+    }
+    this.deleteCategoryTarget.set(null);
   }
 
   protected confirmDelete(): void {

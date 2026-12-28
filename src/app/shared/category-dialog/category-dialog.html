@@ -1,4 +1,4 @@
-<app-dialog title="New category" (closed)="cancelled.emit()">
+<app-dialog [title]="isRename() ? 'Rename category' : 'New category'" (closed)="cancelled.emit()">
   <form (ngSubmit)="submit()">
     <label>
       Category name
@@ -21,7 +21,7 @@
     </label>
     <div class="actions">
       <button type="button" class="btn ghost" (click)="cancelled.emit()">Cancel</button>
-      <button type="submit" class="btn primary">Create</button>
+      <button type="submit" class="btn primary">{{ isRename() ? 'Save' : 'Create' }}</button>
     </div>
   </form>
 </app-dialog>

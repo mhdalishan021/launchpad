@@ -13,6 +13,8 @@
       class="tab"
       [class.active]="selected() === category.id"
       [title]="category.name"
+      appLongPress
+      (longPress)="onLongPress(category, $event)"
       (click)="select.emit(category.id)"
     >
       {{ category.name }}
