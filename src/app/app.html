@@ -50,6 +50,24 @@
   />
 }
 
+@if (categoryDialogOpen()) {
+  <app-category-dialog
+    [existingNames]="categoryNames()"
+    (created)="onCategoryCreated($event)"
+    (cancelled)="categoryDialogOpen.set(false)"
+  />
+}
+
+@if (deleteTarget(); as target) {
+  <app-confirm-dialog
+    title="Delete shortcut"
+    [message]="deleteMessage()"
+    confirmLabel="Delete"
+    (confirmed)="confirmDelete()"
+    (cancelled)="deleteTarget.set(null)"
+  />
+}
+
 @if (menu(); as menu) {
   <app-context-menu
     [shortcut]="menu.shortcut"

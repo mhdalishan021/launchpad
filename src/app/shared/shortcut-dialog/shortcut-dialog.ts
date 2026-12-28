@@ -2,13 +2,14 @@ import { Component, computed, input, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Category, Shortcut, ShortcutInput } from '../../core/models';
 import { faviconUrl, isValidUrl } from '../../core/url-utils';
+import { Dialog } from '../dialog/dialog';
 
 /** Add / edit a shortcut: name + URL + categories, with live logo preview. */
 @Component({
   selector: 'app-shortcut-dialog',
-  imports: [FormsModule],
+  imports: [FormsModule, Dialog],
   templateUrl: './shortcut-dialog.html',
-  styleUrl: './shortcut-dialog.css',
+  styleUrls: ['../dialog/dialog-form.css', './shortcut-dialog.css'],
 })
 export class ShortcutDialog {
   readonly categories = input.required<Category[]>();

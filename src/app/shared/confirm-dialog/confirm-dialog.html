@@ -1,0 +1,9 @@
+<app-dialog [title]="title()" (closed)="cancelled.emit()">
+  <p class="message">{{ message() }}</p>
+  <div class="actions">
+    <button type="button" class="btn ghost" (click)="cancelled.emit()">Cancel</button>
+    <button type="button" class="btn danger" (click)="confirmed.emit()">
+      {{ confirmLabel() }}
+    </button>
+  </div>
+</app-dialog>

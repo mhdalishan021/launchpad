@@ -1,6 +1,5 @@
-<div class="backdrop" (click)="cancelled.emit()"></div>
-<form class="dialog" (ngSubmit)="submit()" aria-label="Shortcut form">
-  <h2>{{ title() }}</h2>
+<app-dialog [title]="title()" (closed)="cancelled.emit()">
+<form (ngSubmit)="submit()" aria-label="Shortcut form">
 
   <div class="preview" aria-hidden="true">
     @if (previewIcon() && !iconFailed()) {
@@ -61,4 +60,4 @@
     <button type="button" class="btn ghost" (click)="cancelled.emit()">Cancel</button>
     <button type="submit" class="btn primary">{{ editing() ? 'Save' : 'Add' }}</button>
   </div>
-</form>
+</form></app-dialog>

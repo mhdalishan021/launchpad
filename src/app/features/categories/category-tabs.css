@@ -1,12 +1,30 @@
+/* Single horizontally scrollable row (like Telegram topics): never wraps,
+   scrollbar hidden, active tab is scrolled into view by the component. */
 .tabs {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
+  flex-wrap: nowrap;
+  justify-content: safe center;
   gap: 0.4rem;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  scroll-snap-type: x proximity;
+  /* room for the active pill's edges + focus outline while scrolling */
+  padding: 0.25rem 0.5rem;
+  margin: -0.25rem -0.5rem;
+}
+
+.tabs::-webkit-scrollbar {
+  display: none;
 }
 
 .tab {
+  flex: 0 0 auto;
+  scroll-snap-align: start;
+  white-space: nowrap;
   padding: 0.45rem 1rem;
+  min-height: 40px;
   border: 0;
   border-radius: 999px;
   background: none;

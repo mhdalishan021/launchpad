@@ -5,6 +5,8 @@ import { StorageModeService } from './core/storage-mode.service';
 import { ThemeMode, ThemeService } from './core/theme.service';
 import { CategoryTabs } from './features/categories/category-tabs';
 import { ShortcutGrid } from './features/shortcuts/shortcut-grid';
+import { CategoryDialog } from './shared/category-dialog/category-dialog';
+import { ConfirmDialog } from './shared/confirm-dialog/confirm-dialog';
 import { ContextMenu, ContextMenuAction } from './shared/context-menu/context-menu';
 import { ModePicker } from './shared/mode-picker/mode-picker';
 import { ShortcutDialog } from './shared/shortcut-dialog/shortcut-dialog';
@@ -23,7 +25,15 @@ interface MenuState {
  */
 @Component({
   selector: 'app-root',
-  imports: [CategoryTabs, ShortcutGrid, ShortcutDialog, ContextMenu, ModePicker],
+  imports: [
+    CategoryTabs,
+    ShortcutGrid,
+    ShortcutDialog,
+    CategoryDialog,
+    ConfirmDialog,
+    ContextMenu,
+    ModePicker,
+  ],
   templateUrl: './app.html',
   styleUrl: './app.css',
 })
@@ -39,6 +49,8 @@ export class App {
   protected readonly editing = signal<Shortcut | null>(null);
   protected readonly toast = signal('');
   protected readonly modePickerOpen = signal(this.storageMode.needsFirstRunChoice());
+  protected readonly categoryDialogOpen = signal(false);
+  protected readonly deleteTarget = signal<Shortcut | null>(null);
 
   protected readonly visibleShortcuts = computed(() => {
     const category = this.selectedCategory();
@@ -53,6 +65,15 @@ export class App {
           s.url.toLowerCase().includes(query),
       );
   });
+
+  protected readonly deleteMessage = computed(() => {
+    const target = this.deleteTarget();
+    return target ? `Delete "${target.name}"? This cannot be undone.` : '';
+  });
+
+  protected readonly categoryNames = computed(() =>
+    this.store.categories().map((c) => c.name),
+  );
 
   protected readonly dialogDefaultCategory = computed(() =>
     this.selectedCategory() === 'all' ? '' : this.selectedCategory(),
@@ -83,11 +104,19 @@ export class App {
   }
 
   protected addCategory(): void {
-    const name = window.prompt('New category name');
-    if (name?.trim()) {
-      const category = this.store.addCategory(name);
-      this.selectedCategory.set(category.id);
-    }
+    this.categoryDialogOpen.set(true);
+  }
+
+  protected onCategoryCreated(name: string): void {
+    const category = this.store.addCategory(name);
+    this.categoryDialogOpen.set(false);
+    this.selectedCategory.set(category.id);
+  }
+
+  protected confirmDelete(): void {
+    const target = this.deleteTarget();
+    if (target) this.store.deleteShortcut(target.id);
+    this.deleteTarget.set(null);
   }
 
   protected onMenuRequested(event: TileMenuEvent): void {
@@ -123,9 +152,7 @@ export class App {
           .then(() => this.showToast('URL copied'));
         break;
       case 'delete':
-        if (window.confirm(`Delete "${shortcut.name}"?`)) {
-          this.store.deleteShortcut(shortcut.id);
-        }
+        this.deleteTarget.set(shortcut);
         break;
     }
   }

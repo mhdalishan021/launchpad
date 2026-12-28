@@ -1,0 +1,24 @@
+<app-dialog title="New category" (closed)="cancelled.emit()">
+  <form (ngSubmit)="submit()">
+    <label>
+      Category name
+      <input
+        #nameInput
+        type="text"
+        name="name"
+        placeholder="e.g. Favourites"
+        autocomplete="off"
+        maxlength="40"
+        [ngModel]="name()"
+        (ngModelChange)="name.set($event)"
+      />
+      @if (error()) {
+        <span class="error">{{ error() }}</span>
+      }
+    </label>
+    <div class="actions">
+      <button type="button" class="btn ghost" (click)="cancelled.emit()">Cancel</button>
+      <button type="submit" class="btn primary">Create</button>
+    </div>
+  </form>
+</app-dialog>
