@@ -1,0 +1,57 @@
+<div class="backdrop" (click)="cancelled.emit()"></div>
+<form class="dialog" (ngSubmit)="submit()" aria-label="Shortcut form">
+  <h2>{{ title() }}</h2>
+
+  <div class="preview" aria-hidden="true">
+    @if (previewIcon() && !iconFailed()) {
+      <img [src]="previewIcon()" alt="" width="32" height="32" (error)="iconFailed.set(true)" />
+    } @else {
+      <span class="initial">{{ name().trim().charAt(0).toUpperCase() || '+' }}</span>
+    }
+  </div>
+
+  <label>
+    Name
+    <input
+      type="text"
+      name="name"
+      placeholder="e.g. YouTube"
+      autocomplete="off"
+      [ngModel]="name()"
+      (ngModelChange)="name.set($event)"
+    />
+    @if (nameError()) {
+      <span class="error">Give it a name so you recognise it later.</span>
+    }
+  </label>
+
+  <label>
+    Website URL
+    <input
+      type="url"
+      name="url"
+      placeholder="e.g. youtube.com"
+      autocomplete="off"
+      inputmode="url"
+      [ngModel]="url()"
+      (ngModelChange)="onUrlChange($event)"
+    />
+    @if (urlError()) {
+      <span class="error">Enter a valid website address.</span>
+    }
+  </label>
+
+  <label>
+    Category
+    <select name="category" [ngModel]="categoryId()" (ngModelChange)="categoryId.set($event)">
+      @for (category of categories(); track category.id) {
+        <option [value]="category.id">{{ category.name }}</option>
+      }
+    </select>
+  </label>
+
+  <div class="actions">
+    <button type="button" class="btn ghost" (click)="cancelled.emit()">Cancel</button>
+    <button type="submit" class="btn primary">{{ editing() ? 'Save' : 'Add' }}</button>
+  </div>
+</form>

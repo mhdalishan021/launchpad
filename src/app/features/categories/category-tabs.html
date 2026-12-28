@@ -1,0 +1,23 @@
+<nav class="tabs" aria-label="Categories">
+  <button
+    type="button"
+    class="tab"
+    [class.active]="selected() === 'all'"
+    (click)="select.emit('all')"
+  >
+    All
+  </button>
+  @for (category of categories(); track category.id) {
+    <button
+      type="button"
+      class="tab"
+      [class.active]="selected() === category.id"
+      (click)="select.emit(category.id)"
+    >
+      {{ category.name }}
+    </button>
+  }
+  <button type="button" class="tab add" title="Add category" aria-label="Add category" (click)="addCategory.emit()">
+    +
+  </button>
+</nav>

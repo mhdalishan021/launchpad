@@ -1,0 +1,22 @@
+<a
+  class="tile"
+  [href]="shortcut().url"
+  target="_blank"
+  rel="noopener noreferrer"
+  [title]="shortcut().url"
+  (click)="onClick($event)"
+  (contextmenu)="onContextMenu($event)"
+  (pointerdown)="onPointerDown($event)"
+  (pointerup)="cancelPress()"
+  (pointerleave)="cancelPress()"
+  (pointercancel)="cancelPress()"
+>
+  <span class="icon">
+    @if (!iconFailed() && iconUrl()) {
+      <img [src]="iconUrl()" [alt]="''" width="32" height="32" (error)="iconFailed.set(true)" />
+    } @else {
+      <span class="initial" aria-hidden="true">{{ initial() }}</span>
+    }
+  </span>
+  <span class="name">{{ shortcut().name }}</span>
+</a>

@@ -1,0 +1,34 @@
+<div class="backdrop" (click)="closed.emit()"></div>
+<div class="dialog" role="dialog" aria-label="Choose how to use Launchpad">
+  <h2>How do you want to use Launchpad?</h2>
+  <p class="subtitle">Choose where your shortcuts are stored. You can change this later.</p>
+
+  <button type="button" class="mode-card selected" (click)="useLocal.emit()">
+    <span class="mode-icon" aria-hidden="true">💾</span>
+    <span class="mode-text">
+      <span class="mode-name">Local <span class="badge active-badge">Active</span></span>
+      <span class="mode-desc">
+        Stored on this device/browser only. Private, no account needed — good for
+        privacy or testing.
+      </span>
+    </span>
+    <span class="check" aria-hidden="true">✓</span>
+  </button>
+
+  <div class="mode-card disabled" aria-disabled="true">
+    <span class="mode-icon" aria-hidden="true">☁️</span>
+    <span class="mode-text">
+      <span class="mode-name">Cloud <span class="badge upcoming-badge">Upcoming</span></span>
+      <span class="mode-desc">
+        Login and store in the cloud, synced across your phone and computer.
+        Coming in a future version — not available yet.
+      </span>
+    </span>
+  </div>
+
+  <div class="actions">
+    <button type="button" class="btn primary" (click)="useLocal.emit()">
+      Continue with Local
+    </button>
+  </div>
+</div>

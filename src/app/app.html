@@ -1,0 +1,70 @@
+<header class="header">
+  <button
+    type="button"
+    class="mode-button"
+    title="Storage mode: Local (Cloud upcoming)"
+    (click)="modePickerOpen.set(true)"
+  >
+    💾 Local
+  </button>
+  <h1>Launchpad</h1>
+  <div class="theme-toggle" role="group" aria-label="Theme">
+    <button type="button" title="Light" aria-label="Light theme"
+      [class.active]="theme.mode() === 'light'" (click)="setTheme('light')">☀</button>
+    <button type="button" title="System" aria-label="System theme"
+      [class.active]="theme.mode() === 'system'" (click)="setTheme('system')">🖥</button>
+    <button type="button" title="Dark" aria-label="Dark theme"
+      [class.active]="theme.mode() === 'dark'" (click)="setTheme('dark')">☾</button>
+  </div>
+</header>
+
+<main class="main">
+  <div class="search">
+    <input type="search" placeholder="Search shortcuts…" aria-label="Search shortcuts"
+      [value]="search()" (input)="search.set($any($event.target).value)" />
+  </div>
+
+  <app-category-tabs
+    [categories]="store.categories()"
+    [selected]="selectedCategory()"
+    (select)="selectedCategory.set($event)"
+    (addCategory)="addCategory()"
+  />
+
+  <app-shortcut-grid
+    [shortcuts]="visibleShortcuts()"
+    (menuRequested)="onMenuRequested($event)"
+    (addShortcut)="openAddDialog()"
+  />
+
+  <p class="hint">Right-click (or long-press on phone) a shortcut for options.</p>
+</main>
+
+@if (dialogOpen()) {
+  <app-shortcut-dialog
+    [categories]="store.categories()"
+    [editing]="editing()"
+    [defaultCategoryId]="dialogDefaultCategory()"
+    (saved)="onDialogSaved($event)"
+    (cancelled)="dialogOpen.set(false)"
+  />
+}
+
+@if (menu(); as menu) {
+  <app-context-menu
+    [shortcut]="menu.shortcut"
+    [categories]="store.categories()"
+    [x]="menu.x"
+    [y]="menu.y"
+    (action)="onMenuAction($event)"
+    (closed)="this.menu.set(null)"
+  />
+}
+
+@if (modePickerOpen()) {
+  <app-mode-picker (useLocal)="confirmLocalMode()" (closed)="confirmLocalMode()" />
+}
+
+@if (toast()) {
+  <div class="toast" role="status">{{ toast() }}</div>
+}

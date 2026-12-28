@@ -1,0 +1,12 @@
+<div class="grid">
+  @for (shortcut of shortcuts(); track shortcut.id) {
+    <app-shortcut-tile [shortcut]="shortcut" (menuRequested)="menuRequested.emit($event)" />
+  }
+  <button type="button" class="add-tile" (click)="addShortcut.emit()" aria-label="Add shortcut">
+    <span class="add-icon" aria-hidden="true">+</span>
+    <span class="add-name">Add</span>
+  </button>
+</div>
+@if (shortcuts().length === 0) {
+  <p class="empty">Nothing here yet — tap Add to save your first website.</p>
+}

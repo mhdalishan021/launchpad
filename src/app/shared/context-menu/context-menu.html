@@ -1,0 +1,22 @@
+<div class="backdrop" (click)="closed.emit()" (contextmenu)="$event.preventDefault(); closed.emit()"></div>
+<div class="menu" role="menu" [style.left.px]="left()" [style.top.px]="top()">
+  <div class="menu-title">{{ shortcut().name }}</div>
+  <button type="button" role="menuitem" (click)="action.emit({ type: 'open' })">Open</button>
+  <button type="button" role="menuitem" (click)="action.emit({ type: 'edit' })">Edit</button>
+  <button type="button" role="menuitem" (click)="action.emit({ type: 'copy-url' })">Copy URL</button>
+  <div class="menu-label">Move to category</div>
+  @for (category of categories(); track category.id) {
+    <button
+      type="button"
+      role="menuitem"
+      [disabled]="category.id === shortcut().categoryId"
+      (click)="action.emit({ type: 'move', categoryId: category.id })"
+    >
+      {{ category.name }}{{ category.id === shortcut().categoryId ? ' ✓' : '' }}
+    </button>
+  }
+  <div class="separator"></div>
+  <button type="button" role="menuitem" class="danger" (click)="action.emit({ type: 'delete' })">
+    Delete
+  </button>
+</div>
