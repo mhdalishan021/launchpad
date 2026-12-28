@@ -3,7 +3,7 @@
   [href]="shortcut().url"
   target="_blank"
   rel="noopener noreferrer"
-  [title]="shortcut().url"
+  [title]="shortcut().name + ' — ' + shortcut().url"
   (click)="onClick($event)"
   (contextmenu)="onContextMenu($event)"
   (pointerdown)="onPointerDown($event)"

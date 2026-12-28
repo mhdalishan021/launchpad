@@ -9,6 +9,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { MAX_CATEGORY_NAME_LENGTH } from '../../core/models';
 import { Dialog } from '../dialog/dialog';
 
 /** Create a category: name input with validation, in-app (no native prompt). */
@@ -24,6 +25,7 @@ export class CategoryDialog implements AfterViewInit {
   readonly created = output<string>();
   readonly cancelled = output<void>();
 
+  protected readonly maxLength = MAX_CATEGORY_NAME_LENGTH;
   protected readonly name = signal('');
   protected readonly submitted = signal(false);
   private readonly nameInput = viewChild<ElementRef<HTMLInputElement>>('nameInput');
@@ -31,6 +33,8 @@ export class CategoryDialog implements AfterViewInit {
   protected readonly error = computed(() => {
     const name = this.name().trim();
     if (!name) return this.submitted() ? 'Give the category a name.' : '';
+    if (name.length > MAX_CATEGORY_NAME_LENGTH)
+      return `Keep it to ${MAX_CATEGORY_NAME_LENGTH} characters or fewer.`;
     const duplicate =
       name.toLowerCase() === 'all' ||
       this.existingNames().some((n) => n.trim().toLowerCase() === name.toLowerCase());

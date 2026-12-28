@@ -22,6 +22,11 @@
 .tab {
   flex: 0 0 auto;
   scroll-snap-align: start;
+  /* Long (legacy) names truncate with … instead of stretching the row;
+     the full name stays in the title tooltip. */
+  max-width: 160px;
+  overflow: hidden;
+  text-overflow: ellipsis;
   white-space: nowrap;
   padding: 0.45rem 1rem;
   min-height: 40px;

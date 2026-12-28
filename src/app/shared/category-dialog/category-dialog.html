@@ -8,10 +8,13 @@
         name="name"
         placeholder="e.g. Favourites"
         autocomplete="off"
-        maxlength="40"
+        [attr.maxlength]="maxLength"
         [ngModel]="name()"
         (ngModelChange)="name.set($event)"
       />
+      <span class="counter" [class.at-limit]="name().length >= maxLength">
+        {{ name().length }}/{{ maxLength }}
+      </span>
       @if (error()) {
         <span class="error">{{ error() }}</span>
       }

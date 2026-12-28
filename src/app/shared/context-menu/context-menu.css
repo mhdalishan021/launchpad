@@ -85,3 +85,9 @@
   color: var(--accent);
   font-weight: 700;
 }
+
+.menu .category-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

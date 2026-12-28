@@ -14,7 +14,7 @@
       (click)="action.emit({ type: 'toggle-category', categoryId: category.id })"
     >
       <span class="check">{{ shortcut().categoryIds.includes(category.id) ? '✓' : '' }}</span>
-      {{ category.name }}
+      <span class="category-name" [title]="category.name">{{ category.name }}</span>
     </button>
   }
   <div class="separator"></div>

@@ -3,7 +3,13 @@ import {
   LAUNCHPAD_REPOSITORY,
   LaunchpadRepository,
 } from './launchpad-repository';
-import { Category, LaunchpadData, Shortcut, ShortcutInput } from './models';
+import {
+  Category,
+  LaunchpadData,
+  MAX_CATEGORY_NAME_LENGTH,
+  Shortcut,
+  ShortcutInput,
+} from './models';
 import { normalizeUrl } from './url-utils';
 
 /**
@@ -75,7 +81,11 @@ export class ShortcutService {
   // ---- Categories ------------------------------------------------------
 
   addCategory(name: string): Category {
-    const category: Category = { id: crypto.randomUUID(), name: name.trim() };
+    // Defense in depth: the dialog caps input, the service caps it too.
+    const category: Category = {
+      id: crypto.randomUUID(),
+      name: name.trim().slice(0, MAX_CATEGORY_NAME_LENGTH),
+    };
     this.commit({ ...this.data(), categories: [...this.categories(), category] });
     return category;
   }

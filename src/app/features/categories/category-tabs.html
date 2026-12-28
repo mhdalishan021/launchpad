@@ -12,6 +12,7 @@
       type="button"
       class="tab"
       [class.active]="selected() === category.id"
+      [title]="category.name"
       (click)="select.emit(category.id)"
     >
       {{ category.name }}

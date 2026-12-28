@@ -1,3 +1,6 @@
+/** Single source for the category-name cap (dialog + service enforce it). */
+export const MAX_CATEGORY_NAME_LENGTH = 24;
+
 export interface Category {
   id: string;
   name: string;
