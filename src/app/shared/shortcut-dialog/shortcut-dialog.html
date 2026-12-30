@@ -10,23 +10,9 @@
   </div>
 
   <label>
-    Name
-    <input
-      type="text"
-      name="name"
-      placeholder="e.g. YouTube"
-      autocomplete="off"
-      [ngModel]="name()"
-      (ngModelChange)="name.set($event)"
-    />
-    @if (nameError()) {
-      <span class="error">Give it a name so you recognise it later.</span>
-    }
-  </label>
-
-  <label>
     Website URL
     <input
+      #urlInput
       type="url"
       name="url"
       placeholder="e.g. youtube.com"
@@ -37,6 +23,21 @@
     />
     @if (urlError()) {
       <span class="error">Enter a valid website address.</span>
+    }
+  </label>
+
+  <label>
+    Name
+    <input
+      type="text"
+      name="name"
+      placeholder="Auto-filled from the URL"
+      autocomplete="off"
+      [ngModel]="name()"
+      (ngModelChange)="onNameChange($event)"
+    />
+    @if (nameError()) {
+      <span class="error">Give it a name so you recognise it later.</span>
     }
   </label>
 

@@ -1,10 +1,18 @@
-import { Component, computed, input, output, signal } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  computed,
+  input,
+  output,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Category, Shortcut, ShortcutInput } from '../../core/models';
-import { faviconUrl, isValidUrl } from '../../core/url-utils';
+import { faviconUrl, isValidUrl, suggestNameFromUrl } from '../../core/url-utils';
 import { Dialog } from '../dialog/dialog';
 
-/** Add / edit a shortcut: name + URL + categories, with live logo preview. */
+/** Add / edit a shortcut: URL first, name auto-suggested from it (editable). */
 @Component({
   selector: 'app-shortcut-dialog',
   imports: [FormsModule, Dialog],
@@ -24,6 +32,13 @@ export class ShortcutDialog {
   protected readonly categoryIds = signal<string[]>([]);
   protected readonly iconFailed = signal(false);
   protected readonly submitted = signal(false);
+  /**
+   * True once the user has typed their own name (or in edit mode, where the
+   * existing name counts as theirs). While false, the name field follows
+   * the URL suggestion; clearing the name hands control back to auto-fill.
+   */
+  private readonly nameEditedByUser = signal(false);
+  private readonly urlInput = viewChild<ElementRef<HTMLInputElement>>('urlInput');
 
   protected readonly title = computed(() => (this.editing() ? 'Edit shortcut' : 'Add shortcut'));
   protected readonly previewIcon = computed(() =>
@@ -37,6 +52,7 @@ export class ShortcutDialog {
   ngOnInit(): void {
     const editing = this.editing();
     this.name.set(editing?.name ?? '');
+    this.nameEditedByUser.set(!!editing?.name);
     this.url.set(editing?.url ?? '');
     this.categoryIds.set(
       editing
@@ -47,9 +63,24 @@ export class ShortcutDialog {
     );
   }
 
+  ngAfterViewInit(): void {
+    // Add mode is paste-and-go: start in the URL field.
+    if (!this.editing()) this.urlInput()?.nativeElement.focus();
+  }
+
   protected onUrlChange(value: string): void {
     this.url.set(value);
     this.iconFailed.set(false);
+    if (!this.nameEditedByUser()) {
+      this.name.set(suggestNameFromUrl(value));
+    }
+  }
+
+  protected onNameChange(value: string): void {
+    this.name.set(value);
+    // A manually typed name is never overwritten; clearing it re-enables
+    // auto-fill from the URL.
+    this.nameEditedByUser.set(value.trim().length > 0);
   }
 
   protected toggleCategory(categoryId: string): void {
